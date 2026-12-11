@@ -82,6 +82,13 @@ pub trait ReplayableEnvironment: Send + Sync {
 
 ## Quickstart
 
+**npm / npx (after installing `forkdpo-cli` via Cargo):**
+```bash
+cargo install --git https://github.com/Aadrit555/forkdpo --locked forkdpo-cli
+npm install -g forkdpo
+npx forkdpo doctor
+```
+
 **Windows (PowerShell):**
 ```powershell
 ./scripts/setup_trainer.ps1
