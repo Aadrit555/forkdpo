@@ -1,3 +1,4 @@
+use crate::environments::kv_store::{KvStoreEnvironment, KV_ENV_NAME};
 use crate::environments::ticketing::{TicketingEnvironment, TICKETING_ENV_NAME};
 use crate::environments::ReplayableEnvironment;
 use chrono::Utc;
@@ -98,6 +99,10 @@ impl SnapshotManager {
 
         let restored: Box<dyn ReplayableEnvironment> = match env_name {
             TICKETING_ENV_NAME => Box::new(TicketingEnvironment::restore_from_snapshot(
+                &snapshot_path,
+                &branch_db,
+            )?),
+            KV_ENV_NAME => Box::new(KvStoreEnvironment::restore_from_snapshot(
                 &snapshot_path,
                 &branch_db,
             )?),
