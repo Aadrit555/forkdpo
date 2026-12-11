@@ -76,7 +76,7 @@ def compute_completion_logps(
     Computes sum of log-probabilities ONLY over tokens where completion_mask == 1.
     `logits` has shape (B, T, V), `input_ids` and `completion_mask` have shape (B, T).
     """
-    shift_logits = logits[:, :-1, :].contiguous()
+    shift_logits = logits[:, :-1, :].contiguous().float()
     shift_labels = input_ids[:, 1:].contiguous()
     shift_mask = completion_mask[:, 1:].contiguous().float()
 

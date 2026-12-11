@@ -110,8 +110,10 @@ def run_training(manifest: TrainingManifest) -> dict[str, Any]:
     if tokenizer.pad_token is None:
         tokenizer.pad_token = tokenizer.eos_token
 
-    dtype = torch.float16 if (device.type == "cuda" and manifest.dpo.fp16) else (
-        torch.bfloat16 if (device.type == "cuda" and manifest.dpo.bf16) else torch.float32
+    dtype = (
+        torch.float16
+        if (device.type == "cuda" and (manifest.dpo.fp16 or not manifest.dpo.bf16))
+        else (torch.bfloat16 if (device.type == "cuda" and manifest.dpo.bf16) else torch.float32)
     )
 
     base_model = AutoModelForCausalLM.from_pretrained(
@@ -120,6 +122,10 @@ def run_training(manifest: TrainingManifest) -> dict[str, Any]:
         torch_dtype=dtype,
         trust_remote_code=False,
     )
+    if device.type == "cuda":
+        base_model.gradient_checkpointing_enable()
+        base_model.enable_input_require_grads()
+        base_model.config.use_cache = False
     model = apply_lora(base_model, manifest.lora)
     model.to(device)
     model.train()
