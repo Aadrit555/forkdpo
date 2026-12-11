@@ -263,6 +263,46 @@ impl CounterfactualEngine {
             }
         }
 
+        // If the base policy only produced FinalText (premature stop) with no tool-call candidates,
+        // sample again with an explicit tool-continuation prompt so the policy explores real tools.
+        if candidates.iter().all(|(_, call)| call.is_none()) {
+            let mut explore_msgs = loc.shared_messages.clone();
+            explore_msgs.push(ChatMessage {
+                role: "user".into(),
+                content: Some(
+                    "Do not stop yet. Call the next required tool now using valid JSON arguments."
+                        .into(),
+                ),
+                tool_calls: None,
+                tool_call_id: None,
+                name: None,
+            });
+            for sample_idx in 0..3u64 {
+                let req = GenerationRequest {
+                    messages: explore_msgs.clone(),
+                    tools: tool_schemas.to_vec(),
+                    temperature: 0.7,
+                    top_p: policy.top_p,
+                    max_tokens: policy.max_tokens,
+                    seed: Some(2000 + sample_idx),
+                };
+                if let Ok(resp) = provider.generate(req).await {
+                    if let ParsedAssistantAction::ToolCalls { calls, .. } = resp.action {
+                        if let Some(first) = calls.first() {
+                            self.push_candidate(
+                                &fork,
+                                CandidateProvenance::PolicySampled,
+                                first,
+                                &mut seen_sigs,
+                                &mut candidates,
+                            )
+                            .await?;
+                        }
+                    }
+                }
+            }
+        }
+
         let mut estimates = Vec::new();
         for (cand, opt_call) in &candidates {
             let mut conts = Vec::new();
