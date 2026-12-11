@@ -39,3 +39,8 @@ Thumbs.db
 
 .agents/
 skills-lock.json
+.openrouter-pkce
+
+# Web UI
+web/node_modules/
+web/dist/
