@@ -1,4 +1,5 @@
 <div align="center">
+<img width="1254" height="1254" alt="image" src="https://github.com/user-attachments/assets/721d6c6f-7c12-4363-b940-71611b34659b" />
 
 # ForkDPO
 
