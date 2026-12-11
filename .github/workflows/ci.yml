@@ -1,0 +1,54 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  rust:
+    name: Rust (fmt, clippy, test)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Check formatting
+        run: cargo fmt --all -- --check
+
+      - name: Clippy
+        run: cargo clippy --workspace --all-targets -- -D warnings
+
+      - name: Run workspace unit & integration tests (CPU, no model weights)
+        run: cargo test --workspace
+
+  python:
+    name: Python (pytest, ruff)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install CPU PyTorch, trainer, and SDK
+        run: |
+          uv venv python/trainer/.venv
+          uv pip install --python python/trainer/.venv/bin/python --index-url https://download.pytorch.org/whl/cpu torch
+          uv pip install --python python/trainer/.venv/bin/python -e "python/trainer[dev]" -e "python/sdk[dev]"
+
+      - name: Ruff check
+        run: python/trainer/.venv/bin/ruff check python/
+
+      - name: Pytest
+        run: python/trainer/.venv/bin/python -m pytest python/trainer/tests python/sdk/tests
