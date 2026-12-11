@@ -22,13 +22,8 @@ pub struct MistralRsProvider {
 }
 
 impl MistralRsProvider {
-    /// Resolves a HuggingFace repo ID to a local cached snapshot directory if available,
-    /// avoiding unnecessary network calls when the model is already cached on disk.
-    pub fn resolve_model_path(model_id: &str) -> String {
-        if Path::new(model_id).exists() {
-            return model_id.to_string();
-        }
-        let cache_dir = std::env::var("HF_HOME")
+    fn hf_hub_cache_dir() -> Option<std::path::PathBuf> {
+        std::env::var("HF_HOME")
             .map(std::path::PathBuf::from)
             .ok()
             .map(|p| p.join("hub"))
@@ -42,8 +37,16 @@ impl MistralRsProvider {
                             .join("huggingface")
                             .join("hub")
                     })
-            });
-        if let Some(hub) = cache_dir {
+            })
+    }
+
+    /// Resolves a HuggingFace repo ID to a local cached snapshot directory if available,
+    /// avoiding unnecessary network calls when the model is already cached on disk.
+    pub fn resolve_model_path(model_id: &str) -> String {
+        if Path::new(model_id).exists() {
+            return model_id.to_string();
+        }
+        if let Some(hub) = Self::hf_hub_cache_dir() {
             let folder_name = format!("models--{}", model_id.replace('/', "--"));
             let snaps_dir = hub.join(folder_name).join("snapshots");
             if let Ok(entries) = std::fs::read_dir(&snaps_dir) {
@@ -114,21 +117,7 @@ impl MistralRsProvider {
     /// so `mistralrs 0.8.1`'s `LoraModelBuilder` resolves `adapter_config.json` and
     /// `adapter_model.safetensors` locally without network requests.
     fn stage_local_adapter_in_hf_cache(adapter_dir: &Path) -> Result<String> {
-        let hub = std::env::var("HF_HOME")
-            .map(std::path::PathBuf::from)
-            .ok()
-            .map(|p| p.join("hub"))
-            .or_else(|| {
-                std::env::var("USERPROFILE")
-                    .or_else(|_| std::env::var("HOME"))
-                    .ok()
-                    .map(|h| {
-                        std::path::PathBuf::from(h)
-                            .join(".cache")
-                            .join("huggingface")
-                            .join("hub")
-                    })
-            })
+        let hub = Self::hf_hub_cache_dir()
             .ok_or_else(|| ForkDpoError::Storage("cannot determine HF cache directory".into()))?;
 
         let cfg_bytes = std::fs::read(adapter_dir.join("adapter_config.json")).map_err(|e| {
