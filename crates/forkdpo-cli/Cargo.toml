@@ -1,0 +1,31 @@
+[package]
+name = "forkdpo-cli"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "forkdpo"
+path = "src/main.rs"
+
+[features]
+default = []
+cuda = ["forkdpo-inference/cuda"]
+
+[dependencies]
+anyhow.workspace = true
+blake3.workspace = true
+chrono.workspace = true
+clap.workspace = true
+dotenvy.workspace = true
+forkdpo-core = { path = "../forkdpo-core" }
+forkdpo-engine = { path = "../forkdpo-engine" }
+forkdpo-inference = { path = "../forkdpo-inference" }
+forkdpo-server = { path = "../forkdpo-server" }
+forkdpo-storage = { path = "../forkdpo-storage" }
+serde_json.workspace = true
+tempfile.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
+uuid.workspace = true
