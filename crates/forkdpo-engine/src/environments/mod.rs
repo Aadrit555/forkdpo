@@ -1,3 +1,4 @@
+pub mod kv_store;
 pub mod ticketing;
 
 use forkdpo_core::domain::{Task, ToolCall, ToolResult, ToolSchema};
