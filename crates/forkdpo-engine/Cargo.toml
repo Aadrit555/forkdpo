@@ -1,0 +1,20 @@
+[package]
+name = "forkdpo-engine"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+async-trait.workspace = true
+blake3.workspace = true
+chrono.workspace = true
+forkdpo-core = { path = "../forkdpo-core" }
+forkdpo-inference = { path = "../forkdpo-inference" }
+forkdpo-storage = { path = "../forkdpo-storage" }
+rusqlite.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+tempfile.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+uuid.workspace = true
