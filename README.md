@@ -10,19 +10,19 @@ Rust core (`mistral.rs`, SQLite, Axum) | Python ML worker (`PyTorch`, `PEFT`, `T
 
 ## Status
 
-- **Tested**: Windows 11 x86_64 CPU (`Qwen/Qwen2.5-0.5B-Instruct`, `TicketingEnvironment` and `KvStoreEnvironment`).
-- **Untested**: Linux, macOS, and CUDA GPU execution (`cuda` feature off by default; `scripts/setup_trainer.sh` untested).
+- **Tested**: Windows 11 x86_64 (`Qwen/Qwen2.5-0.5B-Instruct`, `TicketingEnvironment` and `KvStoreEnvironment`, Rust CPU inference via `mistral.rs` + Python CUDA DPO/LoRA training on RTX 3050 4GB).
+- **Untested**: Linux, macOS, and Rust `mistral.rs` CUDA feature (`cuda` feature off by default; `scripts/setup_trainer.sh` untested).
 
 ## Results
 
-Measured on held-out `TicketingEnvironment` tasks using `Qwen/Qwen2.5-0.5B-Instruct` on CPU (`opt-level=3`, `temperature=0.0`). Both runs failed by stopping prematurely after `get_ticket`; this 1-epoch CPU smoke run (`n=1` pair) verifies adapter loading and evaluation mechanics rather than convergence.
+Measured on held-out `TicketingEnvironment` tasks (`3` tasks x `2` repeats, `n=6` trials, `temperature=0.0`) using `Qwen/Qwen2.5-0.5B-Instruct` in Rust `mistral.rs` (`opt-level=3`). Preference pairs (`2` pairs) were mined by `forkdpo mine` (`--samples 2`) and trained on RTX 3050 CUDA (`torch 2.11.0+cu128`).
 
-| Policy | Held-Out Tasks | Success (`n`) | Wilson 95% CI | Invalid Tool Calls | Avg Latency |
-|---|---|---|---|---|---|
-| Base (`main`) | `support-ticketing` (`HeldOut`) | `0/2` (`0.0%`) | `[0.0%, 65.8%]` | `0.0%` | `15,824 ms` |
-| DPO LoRA (`model_e2e_test`, 1 epoch) | `e2e_ticket_104` (`HeldOut`) | `0/1` (`0.0%`) | `[0.0%, 79.3%]` | `0.0%` | `16,663 ms` |
+| Policy | Held-Out Tasks | Success (`n`) | Wilson 95% CI | Invalid Tool Calls | Premature Stop | Avg Latency |
+|---|---|---|---|---|---|---|
+| Base (`main`) | `support-ticketing` (`HeldOut`) | `0/6` (`0.0%`) | `[0.0%, 39.0%]` | `0.0%` | `100.0%` | `28,833 ms` |
+| CUDA DPO LoRA (`6 epochs`) | `support-ticketing` (`HeldOut`) | `3/6` (`50.0%`) | `[18.8%, 81.2%]` | `0.0%` | `50.0%` | `31,158 ms` |
 
-Run config: LoRA `r=8`, `lora_alpha=16`, `lr=5e-5`, `beta=0.1`, 1 preference pair, CPU (`torch==2.15.0`), seeds `100`/`42`, E2E wall-clock `107.51 s`.
+Run config: LoRA `r=8`, `lora_alpha=16`, `lr=5e-5`, `beta=0.1`, `6` epochs (`final_train_loss=0.0872`, `final_val_loss=0.1462`, `final_reward_margin=+2.3957`), `2` mined pairs (`1` train / `1` val), RTX 3050 4GB CUDA (`67 s` training), seeds `100`/`101`/`42`.
 
 ## Why Divergence-Point Pairing
 
