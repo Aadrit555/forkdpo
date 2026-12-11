@@ -1,0 +1,38 @@
+# Rust
+/target/
+**/*.rs.bk
+*.pdb
+
+# Python
+**/.venv/
+**/__pycache__/
+**/*.py[cod]
+**/.pytest_cache/
+**/.ruff_cache/
+*.egg-info/
+dist/
+build/
+
+# Local data, DBs, artifacts, models
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+/data/
+/artifacts/
+/checkpoints/
+/models/
+*.safetensors
+*.bin
+*.gguf
+*.pt
+*.pth
+
+# Env & IDE
+.env
+.env.local
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
