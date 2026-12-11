@@ -21,5 +21,4 @@ def build_lora_config(spec: LoraConfigSpec) -> LoraConfig:
 
 def apply_lora(model: Any, spec: LoraConfigSpec) -> PeftModel:
     cfg = build_lora_config(spec)
-    peft_model = get_peft_model(model, cfg)
-    return peft_model
+    return get_peft_model(model, cfg)

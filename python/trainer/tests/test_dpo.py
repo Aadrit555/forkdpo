@@ -36,8 +36,10 @@ def test_dpo_loss_matches_hand_computed_example() -> None:
     assert math.isclose(rejected_rew.item(), 0.2 * (-4.0 - (-3.5)), rel_tol=1e-6)
 
     loss.backward()
-    assert pol_c.grad is not None and pol_c.grad.item() < 0
-    assert pol_r.grad is not None and pol_r.grad.item() > 0
+    assert pol_c.grad is not None
+    assert pol_c.grad.item() < 0
+    assert pol_r.grad is not None
+    assert pol_r.grad.item() > 0
 
 
 def test_completion_mask_excludes_prompt_and_tool_tokens() -> None:

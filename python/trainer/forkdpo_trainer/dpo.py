@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 from typing import Any
 
 import torch
@@ -21,19 +22,19 @@ def render_prompt_and_completions(
     if hasattr(tokenizer, "apply_chat_template") and tokenizer.chat_template is not None:
         prompt_text = tokenizer.apply_chat_template(
             messages,
-            tools=tools if tools else None,
+            tools=tools or None,
             tokenize=False,
             add_generation_prompt=True,
         )
         chosen_full = tokenizer.apply_chat_template(
             messages + [chosen_msg],
-            tools=tools if tools else None,
+            tools=tools or None,
             tokenize=False,
             add_generation_prompt=False,
         )
         rejected_full = tokenizer.apply_chat_template(
             messages + [rejected_msg],
-            tools=tools if tools else None,
+            tools=tools or None,
             tokenize=False,
             add_generation_prompt=False,
         )
@@ -58,7 +59,6 @@ def render_prompt_and_completions(
 
 def _fallback_assistant_text(msg: dict[str, Any]) -> str:
     if msg.get("tool_calls"):
-        import json
         tc = msg["tool_calls"][0]["function"]
         args = tc["arguments"]
         if isinstance(args, str):
