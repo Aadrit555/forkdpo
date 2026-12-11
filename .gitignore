@@ -36,3 +36,6 @@ build/
 Thumbs.db
 .vscode/
 .idea/
+
+.agents/
+skills-lock.json
