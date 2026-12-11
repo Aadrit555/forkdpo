@@ -1,0 +1,22 @@
+[package]
+name = "forkdpo-server"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+axum.workspace = true
+chrono.workspace = true
+forkdpo-core = { path = "../forkdpo-core" }
+forkdpo-engine = { path = "../forkdpo-engine" }
+forkdpo-storage = { path = "../forkdpo-storage" }
+serde.workspace = true
+serde_json.workspace = true
+tokio.workspace = true
+tower-http.workspace = true
+tracing.workspace = true
+uuid.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true
+tower = "0.5"
