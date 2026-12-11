@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "description": "Counterfactual replay, divergence mining, and DPO/LoRA optimization for tool-calling agents — by Aadrit.",
   "bin": {
-    "forkdpo": "./bin/forkdpo.js"
+    "forkdpo": "bin/forkdpo.js"
   },
   "scripts": {
     "postinstall": "node ./bin/postinstall.js"
@@ -23,7 +23,7 @@
   "author": "Aadrit",
   "repository": {
     "type": "git",
-    "url": "https://github.com/Aadrit555/forkdpo.git"
+    "url": "git+https://github.com/Aadrit555/forkdpo.git"
   },
   "homepage": "https://github.com/Aadrit555/forkdpo",
   "engines": {
