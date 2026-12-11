@@ -123,10 +123,14 @@ impl MistralRsProvider {
         let cfg_bytes = std::fs::read(adapter_dir.join("adapter_config.json")).map_err(|e| {
             ForkDpoError::ArtifactIntegrity(format!("read adapter_config.json: {e}"))
         })?;
-        let key = format!(
-            "adapter-{}",
-            &blake3::hash(&cfg_bytes).to_hex().to_string()[..16]
-        );
+        let weights_bytes =
+            std::fs::read(adapter_dir.join("adapter_model.safetensors")).map_err(|e| {
+                ForkDpoError::ArtifactIntegrity(format!("read adapter_model.safetensors: {e}"))
+            })?;
+        let mut hasher = blake3::Hasher::new();
+        hasher.update(&cfg_bytes);
+        hasher.update(&weights_bytes);
+        let key = format!("adapter-{}", &hasher.finalize().to_hex().to_string()[..16]);
         let repo_dir = hub.join(format!("models--forkdpo--{key}"));
         let refs_dir = repo_dir.join("refs");
         let snap_dir = repo_dir.join("snapshots").join("local");
