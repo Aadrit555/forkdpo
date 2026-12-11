@@ -1,6 +1,6 @@
 {
   "name": "forkdpo",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Counterfactual replay, divergence mining, and DPO/LoRA optimization for tool-calling agents — by Aadrit.",
   "bin": {
     "forkdpo": "bin/forkdpo.js"
